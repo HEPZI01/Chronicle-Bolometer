@@ -1,0 +1,57 @@
+(function (global) {
+  'use strict';
+
+  const Bolometer = {
+    computeAimAngle(originX, originY, targetX, targetY) {
+      return Math.atan2(targetY - originY, targetX - originX);
+    },
+
+    pointToSegmentDist(px, py, x1, y1, x2, y2) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+      let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      const projX = x1 + t * dx;
+      const projY = y1 + t * dy;
+      return Math.hypot(px - projX, py - projY);
+    },
+
+    rayRectIntersect(x1, y1, x2, y2, rect) {
+      // Slab method for segment [0, 1]
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      let tmin = 0;
+      let tmax = 1;
+
+      if (Math.abs(dx) < 1e-8) {
+        if (x1 < rect.x || x1 > rect.x + rect.w) return null;
+      } else {
+        const inv = 1 / dx;
+        let t1 = (rect.x - x1) * inv;
+        let t2 = (rect.x + rect.w - x1) * inv;
+        if (t1 > t2) [t1, t2] = [t2, t1];
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) return null;
+      }
+
+      if (Math.abs(dy) < 1e-8) {
+        if (y1 < rect.y || y1 > rect.y + rect.h) return null;
+      } else {
+        const inv = 1 / dy;
+        let t1 = (rect.y - y1) * inv;
+        let t2 = (rect.y + rect.h - y1) * inv;
+        if (t1 > t2) [t1, t2] = [t2, t1];
+        tmin = Math.max(tmin, t1);
+        tmax = Math.min(tmax, t2);
+        if (tmin > tmax) return null;
+      }
+
+      return tmin;
+    },
+  };
+
+  global.ChronicleBolometer = Bolometer;
+})(typeof window !== 'undefined' ? window : globalThis);
