@@ -58,6 +58,57 @@
         { x: 870, y: 130, text: 'Exit Unlocked! Enter Door', hideWhen: (s) => !s.exitUnlocked },
       ],
     },
+
+    2: {
+      id: 2,
+      shortTitle: 'Flooded Archive',
+      title: 'Level 2 – The Flooded Archive',
+      theme: 'archive',
+      hasWater: true,
+      waterStartY: 505,
+      waterMinY: 315,
+      waterRiseInterval: 10,
+      waterRiseStep: 36,
+      spawn: { x: 56, y: 420 },
+      exit: { x: 872, y: 112, w: 54, h: 72 },
+      platforms: [
+        // Lower archive floor (will flood first)
+        { x: 0, y: 492, w: 960, h: 48 },
+        // Mid-low ledges
+        { x: 110, y: 416, w: 160, h: 18 },
+        { x: 340, y: 388, w: 190, h: 18 },
+        { x: 600, y: 412, w: 170, h: 18 },
+        // Upper dry archive balconies
+        { x: 150, y: 300, w: 160, h: 18 },
+        { x: 420, y: 256, w: 180, h: 18 },
+        { x: 690, y: 220, w: 140, h: 18 },
+        { x: 810, y: 184, w: 134, h: 18 },
+      ],
+      heatSources: [
+        { id: 'h2_1', x: 220, y: 256, r: 15, revealed: false },
+        { id: 'h2_2', x: 510, y: 214, r: 15, revealed: false },
+        { id: 'h2_3', x: 750, y: 366, r: 15, revealed: false },
+      ],
+      seals: [
+        { id: 's2_1', x: 250, y: 218, r: 17, activated: false, charge: 0 },
+        { id: 's2_2', x: 510, y: 172, r: 17, activated: false, charge: 0, requiresLever: 'lv1' },
+        { id: 's2_3', x: 740, y: 148, r: 17, activated: false, charge: 0 },
+      ],
+      levers: [
+        // Lower lever (submerges as water rises!)
+        { id: 'lv1', x: 430, y: 388, active: false, submerged: false },
+      ],
+      hazards: [
+        // Moving fading marginalia ink hazards on predictable patrol paths
+        { x: 350, y: 374, w: 54, h: 14, vx: 65, minX: 344, maxX: 526 },
+        { x: 620, y: 398, w: 54, h: 14, vx: -60, minX: 604, maxX: 766 },
+        { x: 435, y: 242, w: 48, h: 14, vx: 55, minX: 424, maxX: 596 },
+      ],
+      hints: [
+        { x: 430, y: 340, text: 'Pull Lever before Tide Submerges!', hideWhen: (s) => s.levers[0] && s.levers[0].active },
+        { x: 874, y: 86, text: 'Exit Unlocked! Escape the Tide', hideWhen: (s) => !s.exitUnlocked },
+      ],
+    },
   };
 
   function getLevel(id) {
