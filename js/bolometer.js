@@ -89,6 +89,37 @@
       }
       return revealedNow;
     },
+
+    updateSeals(beam, seals, dt, levers) {
+      const activatedNow = [];
+      if (!seals) return activatedNow;
+      for (const seal of seals) {
+        if (seal.activated) continue;
+        // If a seal requires a specific lever to be active, verify it
+        let leverReady = true;
+        if (seal.requiresLever && levers) {
+          const lv = levers.find((l) => l.id === seal.requiresLever);
+          leverReady = Boolean(lv && lv.active);
+        }
+
+        let hitting = false;
+        if (beam && beam.active && leverReady) {
+          const d = Bolometer.pointToSegmentDist(seal.x, seal.y, beam.x1, beam.y1, beam.x2, beam.y2);
+          hitting = d <= seal.r + 10;
+        }
+
+        if (hitting) {
+          seal.charge = Math.min(1, seal.charge + dt * 1.45);
+          if (seal.charge >= 1) {
+            seal.activated = true;
+            activatedNow.push(seal);
+          }
+        } else {
+          seal.charge = Math.max(0, seal.charge - dt * 0.45);
+        }
+      }
+      return activatedNow;
+    },
   };
 
   global.ChronicleBolometer = Bolometer;
