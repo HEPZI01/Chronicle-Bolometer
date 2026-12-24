@@ -213,6 +213,13 @@
       }
     }
 
+    getWaterProgress() {
+      if (!this.level || !this.level.hasWater) return 0;
+      const span = this.level.waterStartY - this.level.waterMinY;
+      if (span <= 0) return 0;
+      return Math.max(0, Math.min(1, (this.level.waterStartY - this.waterLevel) / span));
+    }
+
     updateWater(dt) {
       if (!this.level.hasWater) return;
       this.waterTimer -= dt;
