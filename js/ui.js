@@ -128,8 +128,8 @@
         const maxWater = state.level.waterStartY;
         const pct = Math.max(0, Math.min(100, ((maxWater - state.waterLevel) / (maxWater - minWater)) * 100));
         this.waterFillEl.style.width = `${pct.toFixed(1)}%`;
-        const secs = Math.ceil(state.waterTimer);
-        this.waterTimerEl.textContent = `${secs}s`;
+        const secs = Math.max(0, Math.ceil(state.waterTimer));
+        this.waterTimerEl.textContent = `${Math.round(pct)}% • ${secs}s`;
         if (this.waterWarningEl) {
           this.waterWarningEl.classList.toggle('hidden', !state.waterWarning);
         }
