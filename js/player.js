@@ -76,6 +76,57 @@
       this.vy = Math.min(this.maxFallSpeed, this.vy + this.gravity * dt);
     }
 
+    static rectsOverlap(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    moveAndCollide(platforms, dt, bounds = { width: 960, height: 540 }) {
+      // Horizontal movement and resolution
+      this.x += this.vx * dt;
+      if (this.x < 16) this.x = 16;
+      if (this.x + this.w > bounds.width - 16) this.x = bounds.width - 16 - this.w;
+
+      for (const p of platforms) {
+        if (Player.rectsOverlap(this, p)) {
+          if (this.vx > 0) this.x = p.x - this.w;
+          else if (this.vx < 0) this.x = p.x + p.w;
+          this.vx = 0;
+        }
+      }
+
+      // Vertical movement and resolution
+      this.grounded = false;
+      this.y += this.vy * dt;
+      if (this.y < 16) {
+        this.y = 16;
+        if (this.vy < 0) this.vy = 0;
+      }
+
+      for (const p of platforms) {
+        if (Player.rectsOverlap(this, p)) {
+          if (this.vy > 0) {
+            this.y = p.y - this.h;
+            this.vy = 0;
+            this.grounded = true;
+          } else if (this.vy < 0) {
+            this.y = p.y + p.h;
+            this.vy = 0;
+          }
+        }
+      }
+
+      if (this.y + this.h > bounds.height) {
+        this.y = bounds.height - this.h;
+        this.vy = 0;
+        this.grounded = true;
+      }
+    }
+
     updateTimers(dt) {
       if (this.invulnTimer > 0) {
         this.invulnTimer = Math.max(0, this.invulnTimer - dt);
