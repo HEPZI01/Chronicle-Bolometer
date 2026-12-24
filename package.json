@@ -1,0 +1,15 @@
+{
+  "name": "chronicle-bolometer",
+  "version": "1.0.0",
+  "description": "G0809 - Chronicle Bolometer: A 2D illuminated manuscript action game built with HTML5 Canvas, CSS3, and Vanilla JavaScript.",
+  "scripts": {
+    "test": "node tests/game.test.js"
+  },
+  "keywords": [
+    "html5-canvas",
+    "game",
+    "bolometer",
+    "javascript"
+  ],
+  "license": "MIT"
+}
