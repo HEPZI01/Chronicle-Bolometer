@@ -76,6 +76,19 @@
         angle,
       };
     },
+    checkHeatSources(beam, heatSources) {
+      const revealedNow = [];
+      if (!beam || !beam.active || !heatSources) return revealedNow;
+      for (const hs of heatSources) {
+        if (hs.revealed) continue;
+        const d = Bolometer.pointToSegmentDist(hs.x, hs.y, beam.x1, beam.y1, beam.x2, beam.y2);
+        if (d <= hs.r + 10) {
+          hs.revealed = true;
+          revealedNow.push(hs);
+        }
+      }
+      return revealedNow;
+    },
   };
 
   global.ChronicleBolometer = Bolometer;
