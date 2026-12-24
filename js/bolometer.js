@@ -51,6 +51,31 @@
 
       return tmin;
     },
+    castBeam(originX, originY, angle, maxLen, platforms) {
+      const startX = originX + Math.cos(angle) * 20;
+      const startY = originY + Math.sin(angle) * 20;
+      const endX = startX + Math.cos(angle) * maxLen;
+      const endY = startY + Math.sin(angle) * maxLen;
+      let closestT = 1;
+
+      if (platforms && platforms.length) {
+        for (const p of platforms) {
+          const t = Bolometer.rayRectIntersect(startX, startY, endX, endY, p);
+          if (t !== null && t < closestT) {
+            closestT = t;
+          }
+        }
+      }
+
+      return {
+        active: true,
+        x1: startX,
+        y1: startY,
+        x2: startX + (endX - startX) * closestT,
+        y2: startY + (endY - startY) * closestT,
+        angle,
+      };
+    },
   };
 
   global.ChronicleBolometer = Bolometer;
