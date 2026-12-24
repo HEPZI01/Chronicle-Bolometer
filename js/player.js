@@ -63,6 +63,19 @@
       }
     }
 
+    tryJump() {
+      if (this.grounded) {
+        this.vy = -this.jumpForce;
+        this.grounded = false;
+        return true;
+      }
+      return false;
+    }
+
+    applyGravity(dt) {
+      this.vy = Math.min(this.maxFallSpeed, this.vy + this.gravity * dt);
+    }
+
     updateTimers(dt) {
       if (this.invulnTimer > 0) {
         this.invulnTimer = Math.max(0, this.invulnTimer - dt);
