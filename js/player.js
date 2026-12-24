@@ -49,6 +49,20 @@
       return true;
     }
 
+    applyHorizontalInput(input, dt) {
+      let dir = 0;
+      if (input.left) dir -= 1;
+      if (input.right) dir += 1;
+      if (dir !== 0) {
+        this.vx = dir * this.speed;
+        this.facing = dir;
+      } else {
+        // Crisp deceleration
+        this.vx *= Math.max(0, 1 - dt * 16);
+        if (Math.abs(this.vx) < 4) this.vx = 0;
+      }
+    }
+
     updateTimers(dt) {
       if (this.invulnTimer > 0) {
         this.invulnTimer = Math.max(0, this.invulnTimer - dt);
