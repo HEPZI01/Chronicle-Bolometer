@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicle Bolometer — G0809</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="canvas-wrapper">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Chronicle Bolometer Game Canvas"></canvas>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-group hud-left">
+          <div class="hud-pill" id="hud-level-name">Level 1</div>
+          <div class="hud-pill hud-health" aria-label="Health">
+            <span class="hud-label">VIT</span>
+            <div id="health-hearts" class="hearts"></div>
+          </div>
+          <div class="hud-pill" id="hud-objectives">
+            <span class="hud-label">SEALS</span>
+            <span id="objectives-count">0 / 0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-pill water-pill hidden" id="hud-water">
+            <span class="hud-label">TIDE</span>
+            <div class="water-meter">
+              <div id="water-meter-fill" class="water-meter-fill"></div>
+            </div>
+            <span id="water-timer">10s</span>
+          </div>
+          <button id="btn-mute" class="hud-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-restart-hud" class="hud-btn" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+          <button id="btn-pause" class="hud-btn" title="Pause (ESC)" aria-label="Pause Game">⏸</button>
+        </div>
+      </div>
+
+      <!-- Water Warning Banner -->
+      <div id="water-warning" class="banner-warning hidden">
+        ⚠ Tide rising! Higher seals remain dry.
+      </div>
+
+      <!-- Floating Toast Feedback -->
+      <div id="status-toast" class="status-toast hidden"></div>
+
+      <!-- Main Menu Overlay -->
+      <div id="menu-screen" class="overlay">
+        <div class="panel manuscript-panel">
+          <div class="panel-ornament">✦ G0809 ✦</div>
+          <h1 class="game-title">Chronicle Bolometer</h1>
+          <p class="subtitle">
+            Aim golden radiant beams through illuminated chambers, unveil hidden heat sources, and unseal ancient parchment mechanisms before rising tides and fading ink consume the archive.
+          </p>
+          <div class="menu-actions">
+            <button id="btn-start" class="btn btn-primary">Play</button>
+            <button id="btn-levels" class="btn btn-secondary">Level Select</button>
+            <button id="btn-instructions" class="btn btn-secondary">Instructions</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Selection Overlay -->
+      <div id="levels-screen" class="overlay hidden">
+        <div class="panel manuscript-panel">
+          <div class="panel-ornament">✦ Archives ✦</div>
+          <h2 class="panel-title">Select Chamber</h2>
+          <div class="level-grid">
+            <button id="btn-level-1" class="level-card">
+              <div class="level-badge">I</div>
+              <div class="level-info">
+                <h3>The Forgotten Manuscript</h3>
+                <p>Tutorial • Easy</p>
+                <span class="level-status" id="level-1-status">Unlocked</span>
+              </div>
+            </button>
+            <button id="btn-level-2" class="level-card locked" disabled>
+              <div class="level-badge">II</div>
+              <div class="level-info">
+                <h3>The Flooded Archive</h3>
+                <p>Rising Tide • Medium</p>
+                <span class="level-status" id="level-2-status">Locked</span>
+              </div>
+            </button>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-levels-back" class="btn btn-secondary">Back</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Overlay -->
+      <div id="instructions-screen" class="overlay hidden">
+        <div class="panel manuscript-panel">
+          <div class="panel-ornament">✦ Codex ✦</div>
+          <h2 class="panel-title">Controls & Mechanics</h2>
+          <ul class="instructions-list">
+            <li><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd> — Move across parchment platforms</li>
+            <li><kbd>W</kbd> / <kbd>↑</kbd> — Jump</li>
+            <li><kbd>Mouse</kbd> — Aim the radiant sensor beam</li>
+            <li><kbd>Click</kbd> / <kbd>Space</kbd> — Activate golden radiant beam</li>
+            <li><kbd>R</kbd> — Instant level restart</li>
+            <li><kbd>ESC</kbd> — Pause game</li>
+          </ul>
+          <p class="subtitle small">
+            Sweep your beam across shadowed glyphs to reveal <strong>hidden heat sources</strong>, then energize every <strong>parchment seal</strong> to unlock the exit door. In Level 2, keep above the <strong>rising water</strong>—submerged levers cannot be activated!
+          </p>
+          <div class="menu-actions">
+            <button id="btn-instructions-back" class="btn btn-primary">Got It</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-screen" class="overlay hidden">
+        <div class="panel manuscript-panel compact">
+          <div class="panel-ornament">✦ Paused ✦</div>
+          <h2 class="panel-title">Chamber Held</h2>
+          <div class="menu-actions">
+            <button id="btn-resume" class="btn btn-primary">Resume</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">Restart Level</button>
+            <button id="btn-pause-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete / Victory Overlay -->
+      <div id="victory-screen" class="overlay hidden">
+        <div class="panel manuscript-panel compact">
+          <div class="panel-ornament" id="victory-ornament">✦ Unsealed ✦</div>
+          <h2 class="panel-title" id="victory-title">Chamber Complete!</h2>
+          <p class="subtitle" id="victory-message">All parchment seals illuminated.</p>
+          <div class="menu-actions">
+            <button id="btn-next-level" class="btn btn-primary">Next Level</button>
+            <button id="btn-victory-restart" class="btn btn-secondary">Replay</button>
+            <button id="btn-victory-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-screen" class="overlay hidden">
+        <div class="panel manuscript-panel compact">
+          <div class="panel-ornament">✦ Blotted ✦</div>
+          <h2 class="panel-title">Chronicle Lost</h2>
+          <p class="subtitle" id="gameover-reason">Fading marginalia ink overwhelmed your sensor.</p>
+          <div class="menu-actions">
+            <button id="btn-gameover-restart" class="btn btn-primary">Try Again (R)</button>
+            <button id="btn-gameover-menu" class="btn btn-secondary">Main Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Game Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/bolometer.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
