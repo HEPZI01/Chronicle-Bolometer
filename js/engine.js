@@ -180,12 +180,17 @@
 
     updateLevers() {
       for (const lever of this.levers) {
+        const hitBox = { x: lever.x - 18, y: lever.y - 32, w: 36, h: 36 };
         if (lever.y >= this.waterLevel) {
-          lever.submerged = true;
+          if (!lever.submerged) {
+            lever.submerged = true;
+            if (!lever.active) {
+              this.onToast('A lever has been submerged!');
+            }
+          }
           continue;
         }
         lever.submerged = false;
-        const hitBox = { x: lever.x - 18, y: lever.y - 32, w: 36, h: 36 };
         if (!lever.active && global.ChroniclePlayer.rectsOverlap(this.player, hitBox)) {
           lever.active = true;
           this.spawnBurst(lever.x, lever.y - 20, '#ffd966', 12);
