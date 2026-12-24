@@ -252,6 +252,8 @@
         if (!this.player.alive) {
           this.status = 'gameover';
           this.onGameOver(reason);
+        } else {
+          this.onToast(`Health remaining: ${this.player.health}/${this.player.maxHealth}`, 1400);
         }
       }
     }
